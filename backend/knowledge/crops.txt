@@ -1,0 +1,29 @@
+# Rice cultivation in India
+Rice requires warm humid conditions. Optimal temperature 20-37°C. Requires 1000-2000mm rainfall or irrigation. Best in clayey or loamy soils with pH 6.0-7.0. High nitrogen requirement: 80-120 kg/ha. Transplanting recommended for better yield. Basmati varieties need specific climate in Punjab-Haryana belt.
+
+# Wheat cultivation in India
+Wheat is a rabi crop. Optimal temperature 17-23°C during growing. Needs 500-750mm water. Loamy soil with pH 6.0-7.5 ideal. Nitrogen 100-120 kg/ha, phosphorus 60 kg/ha, potassium 40 kg/ha. Sowing time: October-November in north India. Irrigation at critical stages: crown root, tillering, flowering, grain filling.
+
+# Maize cultivation
+Maize needs 21-30°C temperature. Rainfall 600-1000mm or irrigation. Sandy loam to clay loam, pH 6.0-7.5. High nitrogen: 120-150 kg/ha. Kharif sowing June-July, rabi November. Hybrid varieties give higher yield. Critical irrigation at tasseling and silking.
+
+# Cotton cultivation
+Cotton requires 21-30°C, needs 500-700mm rainfall. Black cotton soil or alluvial. pH 6.0-8.0. Nitrogen 80-100 kg/ha. Sowing May-June. Pest management crucial: bollworm, whitefly. Bt cotton widely used in India.
+
+# Sugarcane cultivation
+Sugarcane needs 26-32°C, high humidity. 1500-2000mm water. Deep loamy soil, pH 6.5-7.5. Heavy fertilizer: N 250-300, P 60-80, K 40-60 kg/ha. Ratoon cropping common. Harvest 12-18 months after planting.
+
+# Potato cultivation
+Potato needs cool climate 15-25°C. Well-drained sandy loam, pH 5.0-6.5. Nitrogen 120-150 kg/ha. Planting October-November in plains. Seed tuber treatment recommended. Late blight is major disease.
+
+# Chickpea (Chana) cultivation
+Chickpea is rabi pulse. Temperature 20-30°C. 400-600mm rainfall. Sandy loam to clay loam, pH 6.0-8.0. Low nitrogen fixation. Sowing October-November. Ascochyta blight, pod borer are key pests.
+
+# Soybean cultivation
+Soybean needs 20-30°C. 450-700mm rainfall. Loamy soil pH 6.0-7.5. Nitrogen fixation from Rhizobium. Kharif crop June-July sowing. Yellow mosaic virus, pod borer are concerns.
+
+# Mung bean (Green gram) cultivation
+Mung is short duration pulse. 27-30°C ideal. 600-1000mm rainfall. Well-drained soil. Kharif and summer crop. 60-90 days maturity. Powdery mildew, yellow mosaic virus.
+
+# Groundnut (Peanut) cultivation
+Groundnut needs 25-30°C. 500-700mm rainfall. Sandy loam, pH 6.5-7.5. Calcium important for pod development. Kharif sowing June-July. Leaf spot, rust, aflatoxin management critical.

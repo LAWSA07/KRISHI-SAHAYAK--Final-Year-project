@@ -1,0 +1,17 @@
+# Soil types in India
+Alluvial: Found in Indo-Gangetic plain. Rich in potash, poor in nitrogen/phosphorus. Good for rice, wheat, sugarcane. Black: High clay, swell-shrink. Cotton, sorghum, wheat. Red: Weathered, low fertility. Millets, groundnut. Laterite: Leached, acidic. Tea, rubber, cashew. Sandy: Low water retention. Millets, groundnut.
+
+# NPK fertilizer guidelines
+Nitrogen (N): Promotes vegetative growth, leaf development. Deficiency: Yellow older leaves. Excess: Lodging, delayed maturity. Range typically 0-140 mg/kg in soil test. Phosphorus (P): Root, flower, fruit development. Deficiency: Purple tint, stunted. Range 5-145 mg/kg. Potassium (K): Stress tolerance, quality. Deficiency: Leaf margin scorch. Range 5-205 mg/kg.
+
+# Irrigation scheduling
+Critical stages for irrigation: rice (tillering, flowering, grain filling), wheat (crown root, tillering, flowering), maize (tasseling, silking). Drip irrigation saves 30-50% water. Avoid water stress at flowering. Morning irrigation reduces disease.
+
+# Crop rotation benefits
+Breaks pest and disease cycles. Improves soil fertility (legumes fix N). Reduces weed pressure. Diversifies income. Example: Rice-Wheat-Green manure, Cotton-Wheat, Maize-Wheat.
+
+# Organic farming practices
+Use FYM, compost, green manure. Neem-based biopesticides. Crop diversity. Vermicompost for nutrient supply. Certified organic requires 3-year conversion period.
+
+# Weather and farming
+Monitor IMD forecasts for sowing, spraying. Frost: irrigate evening, use smudge pots. Hail: crop insurance. Drought: short duration varieties, conservation tillage. Flood: drainage, early maturing varieties.

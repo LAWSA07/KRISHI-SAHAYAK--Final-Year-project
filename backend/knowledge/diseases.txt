@@ -1,0 +1,29 @@
+# Tomato Early Blight
+Caused by Alternaria solani. Brown spots on leaves with concentric rings. Lower leaves affected first. Control: Remove infected debris, crop rotation, fungicides (chlorothalonil, mancozeb). Resistant varieties help. Avoid overhead irrigation.
+
+# Tomato Late Blight
+Caused by Phytophthora infestans. Water-soaked spots, white mold in humidity. Destroyed Irish potato crop historically. Control: Fungicides (metalaxyl, copper), resistant varieties, avoid wet foliage. Remove volunteer plants.
+
+# Potato Late Blight
+Same pathogen as tomato late blight. Dark patches on leaves, stems. Tubers rot in storage. Control: Use certified seed, fungicide spray schedule, proper storage ventilation. Early varieties escape disease.
+
+# Rice Blast
+Caused by Pyricularia oryzae. Lesions on leaves, neck, panicle. Most destructive rice disease. Control: Resistant varieties, proper nitrogen, fungicides (tricyclazole). Avoid excess N fertilization.
+
+# Wheat Rust
+Stem rust, leaf rust, stripe rust. Orange-brown pustules. Control: Resistant varieties, timely sowing, fungicides (propiconazole). Remove alternate hosts (barberry).
+
+# Citrus Canker
+Bacterial disease. Lesions on leaves, fruits, stems. Control: Copper sprays, remove infected plants, windbreaks. Quarantine in new areas.
+
+# Banana Fusarium Wilt
+Soil-borne fungus. Yellowing leaves, vascular discoloration. No cure once infected. Control: Resistant varieties (G9), avoid infected soil, clean tools. Crop rotation with non-host.
+
+# Cotton Leaf Curl Virus
+Whitefly transmitted. Leaf curling, stunting. Control: Resistant varieties, whitefly management, remove weeds. Early sowing helps.
+
+# Downy Mildew (multiple crops)
+Fungal disease. Yellow spots, gray mold underside. Affects grape, cucurbits, onion. Control: Fungicides (metalaxyl, mancozeb), resistant varieties, avoid dense planting.
+
+# Powdery Mildew
+White powdery coating on leaves. Affects wheat, cucurbits, mango. Control: Sulfur, neem oil, fungicides. Good air circulation, resistant varieties.

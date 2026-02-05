@@ -1,0 +1,1544 @@
+Directory structure:
+└── 5hubham6-crop-price-service/
+    ├── README.md
+    ├── config.py
+    ├── crop_price_fetcher.py
+    ├── example_usage.py
+    ├── exceptions.py
+    ├── fastapi_integration_example.py
+    ├── mock_data_provider.py
+    ├── models.py
+    ├── requirements.txt
+    ├── test_dev_mode.py
+    └── test_module.py
+
+================================================
+FILE: README.md
+================================================
+# Crop Price Service
+
+A Python module for fetching live mandi (market) crop prices in India. This is part of the Krishi Shayak project - an agriculture assistance application for farmers.
+
+## What it does
+
+This module fetches crop prices from Indian agricultural data sources like AGMARKNET and e-NAM. It returns structured data with crop names, prices (min/max/modal), market names, and location info that you can use directly in your backend API.
+
+## Features
+
+- Fetch prices by state, district, and crop name
+- Async/await support for better performance
+- Type-safe data models using Pydantic
+- Error handling with retries and fallbacks
+- Mock data provider for development and testing
+- Clean JSON output ready for API responses
+
+## Installation
+
+First, clone the repository:
+
+```bash
+git clone https://github.com/5hubham6/crop-price-service.git
+cd crop-price-service
+```
+
+Install the dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+## Quick Start
+
+### Basic Usage
+
+```python
+from crop_price_fetcher import get_crop_prices_sync
+
+# Fetch all crops for a state
+response = get_crop_prices_sync(state="Delhi")
+
+# Fetch specific crop in a district
+response = get_crop_prices_sync(
+    state="Delhi",
+    district="North Delhi",
+    crop_name="Wheat"
+)
+
+# Check results
+if response.success:
+    for price in response.data:
+        print(f"{price.crop_name}: ₹{price.modal_price}/Quintal")
+```
+
+### Development Mode (Fast Testing)
+
+For development, you can skip real sources and use mock data directly to avoid waiting for timeouts:
+
+```python
+# Use mock data directly (instant response)
+response = get_crop_prices_sync(state="Delhi", use_mock_only=True)
+```
+
+Or set an environment variable:
+
+```bash
+# Windows PowerShell
+$env:CROP_PRICE_DEV_MODE="1"
+
+# Linux/Mac
+export CROP_PRICE_DEV_MODE=1
+```
+
+### Async Usage
+
+```python
+import asyncio
+from crop_price_fetcher import get_crop_prices
+
+async def main():
+    response = await get_crop_prices(
+        state="Punjab",
+        district="Ludhiana",
+        crop_name="Wheat"
+    )
+    return response
+
+response = asyncio.run(main())
+```
+
+## Running the Examples
+
+Check out the example scripts to see how everything works:
+
+```bash
+# Run all examples (uses dev mode by default)
+python example_usage.py
+
+# Test dev mode vs normal mode
+python test_dev_mode.py
+
+# Run basic tests
+python test_module.py
+```
+
+## Integration with FastAPI
+
+I've included a FastAPI integration example. Here's how to use it:
+
+```bash
+# Install FastAPI and uvicorn if you haven't
+pip install fastapi uvicorn
+
+# Run the example server
+python fastapi_integration_example.py
+```
+
+Then access the API at `http://localhost:8000` and check the docs at `http://localhost:8000/docs`.
+
+Example API call:
+```
+GET /api/v1/crop-prices?state=Delhi&district=North%20Delhi&crop_name=Wheat
+```
+
+## Project Structure
+
+```
+.
+├── crop_price_fetcher.py    # Main fetching module
+├── models.py                # Pydantic data models
+├── exceptions.py            # Custom exceptions
+├── mock_data_provider.py    # Mock data for testing
+├── config.py                # Configuration settings
+├── example_usage.py         # Usage examples
+├── fastapi_integration_example.py  # FastAPI integration
+├── test_module.py           # Basic tests
+├── test_dev_mode.py         # Dev mode test
+├── requirements.txt         # Dependencies
+└── README.md               # This file
+```
+
+## Data Sources
+
+The module is designed to work with:
+
+1. **AGMARKNET** - Official Indian government portal for agricultural marketing
+2. **e-NAM** - National Agriculture Market platform
+
+Currently, the real data source integration is in progress. The module includes a mock data provider that returns realistic sample data for development and testing purposes.
+
+## Response Format
+
+The module returns a `PriceResponse` object that can be easily converted to JSON:
+
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "crop_name": "Wheat",
+      "min_price": 2100.0,
+      "max_price": 2300.0,
+      "modal_price": 2200.0,
+      "market_name": "Azadpur Mandi",
+      "district": "North Delhi",
+      "state": "Delhi",
+      "price_date": "2024-01-15",
+      "unit": "Quintal"
+    }
+  ],
+  "count": 1,
+  "state": "Delhi",
+  "district": "North Delhi",
+  "crop_name": "Wheat",
+  "fetched_at": "2024-01-15T10:30:00",
+  "message": "Successfully fetched 1 price entries"
+}
+```
+
+## Configuration
+
+You can configure the module using environment variables:
+
+- `CROP_PRICE_DEV_MODE=1` - Enable development mode (use mock data directly)
+- `CROP_PRICE_TIMEOUT=30` - Request timeout in seconds
+- `CROP_PRICE_MAX_RETRIES=3` - Maximum retry attempts
+- `CROP_PRICE_DEFAULT_SOURCE=agmarknet` - Default data source
+
+## Error Handling
+
+The module handles various error scenarios:
+
+- Network errors with automatic retries
+- Data source failures with fallback mechanisms
+- No data found scenarios
+- Validation errors
+
+All errors are logged and returned in a structured format.
+
+## Development Notes
+
+This module is part of a larger project (Krishi Shayak) and is being developed independently. It will be merged with the main project later. The current implementation focuses on:
+
+- Clean, modular code structure
+- Type safety with Pydantic
+- Async support for performance
+- Easy integration with web frameworks
+- Comprehensive error handling
+
+## Future Improvements
+
+- Complete AGMARKNET web scraping implementation
+- e-NAM API integration
+- Database storage for caching
+- Scheduled refresh jobs
+- Historical price tracking
+
+## License
+
+This project is part of the Krishi Shayak application for educational purposes.
+
+## Contributing
+
+This is currently a personal project, but feel free to open issues or suggest improvements.
+
+
+
+================================================
+FILE: config.py
+================================================
+"""Configuration module for crop price fetcher.
+
+This module provides configuration options that can be set via
+environment variables or directly in code.
+"""
+
+import os
+from typing import Optional
+
+# Development mode: Skip real sources and use mock data directly
+# Set CROP_PRICE_DEV_MODE=1 in environment to enable
+DEV_MODE: bool = os.getenv("CROP_PRICE_DEV_MODE", "0").lower() in ("1", "true", "yes")
+
+# Request timeout in seconds
+REQUEST_TIMEOUT: int = int(os.getenv("CROP_PRICE_TIMEOUT", "30"))
+
+# Maximum retry attempts
+MAX_RETRIES: int = int(os.getenv("CROP_PRICE_MAX_RETRIES", "3"))
+
+# Retry delay in seconds (base delay, increases with each retry)
+RETRY_DELAY: int = int(os.getenv("CROP_PRICE_RETRY_DELAY", "2"))
+
+# Default data source
+DEFAULT_DATA_SOURCE: str = os.getenv("CROP_PRICE_DEFAULT_SOURCE", "agmarknet")
+
+# Enable/disable mock fallback by default
+DEFAULT_USE_MOCK_FALLBACK: bool = (
+    os.getenv("CROP_PRICE_USE_MOCK_FALLBACK", "1").lower() in ("1", "true", "yes")
+)
+
+
+def get_config_summary() -> dict:
+    """Get a summary of current configuration.
+
+    Returns:
+        Dictionary containing current configuration values
+    """
+    return {
+        "dev_mode": DEV_MODE,
+        "request_timeout": REQUEST_TIMEOUT,
+        "max_retries": MAX_RETRIES,
+        "retry_delay": RETRY_DELAY,
+        "default_data_source": DEFAULT_DATA_SOURCE,
+        "default_use_mock_fallback": DEFAULT_USE_MOCK_FALLBACK,
+    }
+
+
+
+================================================
+FILE: crop_price_fetcher.py
+================================================
+"""Module for fetching live crop prices from Indian mandi sources.
+
+Fetches crop prices from AGMARKNET and e-NAM. Handles errors and returns
+structured data that can be used in API responses.
+"""
+
+import asyncio
+import logging
+import os
+from datetime import date, datetime
+from typing import List, Optional
+
+import aiohttp
+from bs4 import BeautifulSoup
+
+from exceptions import (
+    CropPriceError,
+    DataNotFoundError,
+    DataSourceError,
+    DataValidationError,
+    NetworkError,
+)
+from models import CropPrice, PriceResponse
+
+# Import mock data provider for fallback/demo
+try:
+    from mock_data_provider import get_mock_prices
+except ImportError:
+    get_mock_prices = None
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+)
+logger = logging.getLogger(__name__)
+
+# Constants
+AGMARKNET_BASE_URL = "http://agmarknet.gov.in"
+AGMARKNET_PRICE_URL = f"{AGMARKNET_BASE_URL}/PriceAndArrivals/CommodityWiseDailyReport.aspx"
+REQUEST_TIMEOUT = 30  # seconds
+MAX_RETRIES = 3
+RETRY_DELAY = 2  # seconds
+
+# Import configuration
+try:
+    from config import DEV_MODE
+except ImportError:
+    # Fallback if config.py doesn't exist
+    DEV_MODE = os.getenv("CROP_PRICE_DEV_MODE", "0").lower() in ("1", "true", "yes")
+
+
+async def fetch_agmarknet_prices(
+    state: str,
+    district: Optional[str] = None,
+    crop_name: Optional[str] = None,
+    price_date: Optional[date] = None,
+) -> List[CropPrice]:
+    """Fetch crop prices from AGMARKNET portal.
+
+    This function scrapes the AGMARKNET website to get daily mandi prices.
+    AGMARKNET is the official Indian government portal for agricultural marketing.
+
+    Args:
+        state: Name of the state (e.g., "Delhi", "Punjab", "Maharashtra")
+        district: Optional district name for filtering
+        crop_name: Optional crop name for filtering (e.g., "Wheat", "Rice")
+        price_date: Optional date for price data (defaults to today)
+
+    Returns:
+        List of CropPrice objects containing price information
+
+    Raises:
+        NetworkError: If there's a network issue or HTTP error
+        DataNotFoundError: If no data is found for the given parameters
+        DataSourceError: If there's an error parsing or accessing the data source
+    """
+    if price_date is None:
+        price_date = date.today()
+
+    logger.info(f"Fetching prices from AGMARKNET for state={state}, district={district}, crop={crop_name}")
+
+    # AGMARKNET requires form submission with specific parameters
+    # Note: This is a simplified implementation. Real implementation may need
+    # to handle state/district/crop dropdowns and form submission
+    try:
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=REQUEST_TIMEOUT)) as session:
+            # First, get the page to extract viewstate and other form data
+            async with session.get(AGMARKNET_PRICE_URL) as response:
+                if response.status != 200:
+                    raise NetworkError(
+                        f"Failed to fetch AGMARKNET page: HTTP {response.status}",
+                        status_code=response.status,
+                    )
+
+                html_content = await response.text()
+                soup = BeautifulSoup(html_content, "html.parser")
+
+                # Extract form data (viewstate, event validation, etc.)
+                # This is a placeholder - actual implementation needs to parse the form
+                # and submit with proper state/district/crop selections
+
+                # For now, return a mock structure showing the expected format
+                # In production, you would parse the actual HTML table from AGMARKNET
+                logger.warning(
+                    "AGMARKNET scraping requires form submission. "
+                    "This is a template - implement actual form handling."
+                )
+
+                # Mock data structure for demonstration
+                # Replace this with actual scraping logic
+                raise DataSourceError(
+                    "AGMARKNET form submission not fully implemented. "
+                    "Use alternative data source or implement form handling.",
+                    source="agmarknet",
+                )
+
+    except aiohttp.ClientError as e:
+        raise NetworkError(f"Network error while fetching from AGMARKNET: {str(e)}") from e
+    except Exception as e:
+        if isinstance(e, (NetworkError, DataSourceError)):
+            raise
+        raise DataSourceError(f"Unexpected error fetching from AGMARKNET: {str(e)}", source="agmarknet") from e
+
+
+async def fetch_enam_prices(
+    state: str,
+    district: Optional[str] = None,
+    crop_name: Optional[str] = None,
+) -> List[CropPrice]:
+    """Fetch crop prices from e-NAM (National Agriculture Market) portal.
+
+    e-NAM is a pan-India electronic trading portal that connects existing
+    APMC mandis to create a unified national market for agricultural commodities.
+
+    Args:
+        state: Name of the state
+        district: Optional district name for filtering
+        crop_name: Optional crop name for filtering
+
+    Returns:
+        List of CropPrice objects containing price information
+
+    Raises:
+        NetworkError: If there's a network issue or HTTP error
+        DataNotFoundError: If no data is found for the given parameters
+        DataSourceError: If there's an error parsing or accessing the data source
+    """
+    logger.info(f"Fetching prices from e-NAM for state={state}, district={district}, crop={crop_name}")
+
+    enam_base_url = "https://enam.gov.in"
+    enam_price_url = f"{enam_base_url}/web/dashboard/live_price"
+
+    try:
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=REQUEST_TIMEOUT)) as session:
+            # e-NAM may require API calls or form submissions
+            # This is a placeholder for the actual implementation
+            async with session.get(enam_price_url) as response:
+                if response.status != 200:
+                    raise NetworkError(
+                        f"Failed to fetch e-NAM page: HTTP {response.status}",
+                        status_code=response.status,
+                    )
+
+                # Parse response and extract price data
+                # Actual implementation would parse JSON or HTML response
+                logger.warning(
+                    "e-NAM API integration requires authentication or specific endpoints. "
+                    "This is a template - implement actual API calls."
+                )
+
+                raise DataSourceError(
+                    "e-NAM API integration not fully implemented. "
+                    "Use alternative data source or implement API authentication.",
+                    source="enam",
+                )
+
+    except aiohttp.ClientError as e:
+        raise NetworkError(f"Network error while fetching from e-NAM: {str(e)}") from e
+    except Exception as e:
+        if isinstance(e, (NetworkError, DataSourceError)):
+            raise
+        raise DataSourceError(f"Unexpected error fetching from e-NAM: {str(e)}", source="enam") from e
+
+
+def parse_price_data(raw_data: List[dict]) -> List[CropPrice]:
+    """Parse raw price data into CropPrice objects.
+
+    This function validates and converts raw dictionary data into
+    structured CropPrice Pydantic models.
+
+    Args:
+        raw_data: List of dictionaries containing raw price data
+
+    Returns:
+        List of validated CropPrice objects
+
+    Raises:
+        DataValidationError: If data validation fails
+    """
+    prices = []
+    for item in raw_data:
+        try:
+            # Validate and create CropPrice object
+            price = CropPrice(**item)
+            prices.append(price)
+        except Exception as e:
+            logger.warning(f"Failed to parse price data item: {item}. Error: {str(e)}")
+            raise DataValidationError(f"Invalid price data format: {str(e)}") from e
+
+    return prices
+
+
+async def get_crop_prices(
+    state: str,
+    district: Optional[str] = None,
+    crop_name: Optional[str] = None,
+    price_date: Optional[date] = None,
+    data_source: str = "agmarknet",
+    use_mock_fallback: bool = True,
+    use_mock_only: Optional[bool] = None,
+) -> PriceResponse:
+    """Fetch crop prices from specified data source.
+
+    This is the main function to fetch crop prices. It supports multiple
+    data sources and handles errors gracefully.
+
+    Args:
+        state: Name of the state (required)
+        district: Optional district name for filtering
+        crop_name: Optional crop name for filtering
+        price_date: Optional date for price data (defaults to today)
+        data_source: Data source to use ("agmarknet" or "enam", default: "agmarknet")
+        use_mock_fallback: Use mock data if real sources fail (default: True)
+        use_mock_only: Skip real sources and use mock data directly (default: None, uses DEV_MODE env var)
+
+    Returns:
+        PriceResponse object containing fetched prices and metadata
+
+    Raises:
+        CropPriceError: Base exception for all crop price related errors
+        DataNotFoundError: If no data is found for the given parameters
+    """
+    # Input validation
+    if not state or not state.strip():
+        raise ValueError("State parameter is required and cannot be empty")
+
+    state = state.strip().title()
+    if district:
+        district = district.strip().title()
+    if crop_name:
+        crop_name = crop_name.strip().title()
+
+    # Determine if we should use mock data only
+    if use_mock_only is None:
+        use_mock_only = DEV_MODE
+
+    if use_mock_only:
+        logger.info("Development mode: Using mock data directly (skipping real sources)")
+        if get_mock_prices:
+            try:
+                prices = get_mock_prices(state, district, crop_name, price_date)
+                if prices:
+                    # Filter by district and crop if specified
+                    if district:
+                        prices = [p for p in prices if p.district.lower() == district.lower()]
+                    if crop_name:
+                        prices = [p for p in prices if p.crop_name.lower() == crop_name.lower()]
+
+                    return PriceResponse(
+                        success=True,
+                        data=prices,
+                        count=len(prices),
+                        state=state,
+                        district=district,
+                        crop_name=crop_name,
+                        message=f"Successfully fetched {len(prices)} mock price entries (dev mode)",
+                    )
+            except Exception as e:
+                logger.error(f"Mock data provider failed: {str(e)}")
+
+        return PriceResponse(
+            success=False,
+            data=[],
+            count=0,
+            state=state,
+            district=district,
+            crop_name=crop_name,
+            message="Mock data provider unavailable",
+        )
+
+    logger.info(
+        f"Fetching crop prices: state={state}, district={district}, "
+        f"crop={crop_name}, source={data_source}"
+    )
+
+    # Try fetching from primary source with retries
+    prices: List[CropPrice] = []
+    last_error: Optional[Exception] = None
+
+    for attempt in range(MAX_RETRIES):
+        try:
+            if data_source.lower() == "agmarknet":
+                prices = await fetch_agmarknet_prices(state, district, crop_name, price_date)
+            elif data_source.lower() == "enam":
+                prices = await fetch_enam_prices(state, district, crop_name)
+            else:
+                raise ValueError(f"Unknown data source: {data_source}")
+
+            # If we got prices, break out of retry loop
+            if prices:
+                break
+
+        except (NetworkError, DataSourceError) as e:
+            last_error = e
+            if attempt < MAX_RETRIES - 1:
+                logger.warning(f"Attempt {attempt + 1} failed: {str(e)}. Retrying...")
+                await asyncio.sleep(RETRY_DELAY * (attempt + 1))  # Exponential backoff
+            else:
+                logger.error(f"All {MAX_RETRIES} attempts failed: {str(e)}")
+
+        except Exception as e:
+            logger.error(f"Unexpected error: {str(e)}")
+            raise CropPriceError(f"Unexpected error fetching prices: {str(e)}") from e
+
+    # If no prices found after retries, try fallback source
+    if not prices and last_error:
+        logger.info(f"Primary source failed, trying fallback...")
+        try:
+            fallback_source = "enam" if data_source.lower() == "agmarknet" else "agmarknet"
+            if fallback_source == "agmarknet":
+                prices = await fetch_agmarknet_prices(state, district, crop_name, price_date)
+            else:
+                prices = await fetch_enam_prices(state, district, crop_name)
+        except Exception as e:
+            logger.error(f"Fallback source also failed: {str(e)}")
+
+    # If still no prices and mock fallback is enabled, use mock data
+    if not prices and use_mock_fallback and get_mock_prices:
+        logger.warning("All data sources failed, using mock data for demonstration")
+        try:
+            prices = get_mock_prices(state, district, crop_name, price_date)
+            if prices:
+                logger.info(f"Using {len(prices)} mock price entries")
+        except Exception as e:
+            logger.error(f"Mock data provider also failed: {str(e)}")
+
+    # Filter by district and crop if specified
+    if prices:
+        if district:
+            prices = [p for p in prices if p.district.lower() == district.lower()]
+        if crop_name:
+            prices = [p for p in prices if p.crop_name.lower() == crop_name.lower()]
+
+    # Build response
+    if not prices:
+        message = f"No price data found for state={state}"
+        if district:
+            message += f", district={district}"
+        if crop_name:
+            message += f", crop={crop_name}"
+        if last_error:
+            message += f". Last error: {str(last_error)}"
+
+        return PriceResponse(
+            success=False,
+            data=[],
+            count=0,
+            state=state,
+            district=district,
+            crop_name=crop_name,
+            message=message,
+        )
+
+    return PriceResponse(
+        success=True,
+        data=prices,
+        count=len(prices),
+        state=state,
+        district=district,
+        crop_name=crop_name,
+        message=f"Successfully fetched {len(prices)} price entries",
+    )
+
+
+# Synchronous wrapper for convenience
+def get_crop_prices_sync(
+    state: str,
+    district: Optional[str] = None,
+    crop_name: Optional[str] = None,
+    price_date: Optional[date] = None,
+    data_source: str = "agmarknet",
+    use_mock_fallback: bool = True,
+    use_mock_only: Optional[bool] = None,
+) -> PriceResponse:
+    """Synchronous wrapper for get_crop_prices.
+
+    This function runs the async get_crop_prices in an event loop.
+    Use this if you're not in an async context.
+
+    Args:
+        state: Name of the state (required)
+        district: Optional district name for filtering
+        crop_name: Optional crop name for filtering
+        price_date: Optional date for price data (defaults to today)
+        data_source: Data source to use ("agmarknet" or "enam")
+
+    Returns:
+        PriceResponse object containing fetched prices and metadata
+    """
+    try:
+        loop = asyncio.get_event_loop()
+    except RuntimeError:
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+
+    return loop.run_until_complete(
+        get_crop_prices(
+            state, district, crop_name, price_date, data_source, use_mock_fallback, use_mock_only
+        )
+    )
+
+
+
+================================================
+FILE: example_usage.py
+================================================
+"""Example usage of the crop price fetcher module.
+
+This script demonstrates how to use the crop_price_fetcher module
+to fetch crop prices for different states, districts, and crops.
+"""
+
+import asyncio
+import json
+from datetime import date
+
+from crop_price_fetcher import get_crop_prices, get_crop_prices_sync
+
+
+def print_price_response(response):
+    """Pretty print a PriceResponse object."""
+    print("\n" + "=" * 80)
+    print(f"Success: {response.success}")
+    print(f"Count: {response.count}")
+    print(f"State: {response.state}")
+    print(f"District: {response.district or 'All districts'}")
+    print(f"Crop: {response.crop_name or 'All crops'}")
+    print(f"Fetched at: {response.fetched_at}")
+    print(f"Message: {response.message}")
+    print("\nPrice Data:")
+    print("-" * 80)
+
+    if response.data:
+        for i, price in enumerate(response.data, 1):
+            print(f"\n{i}. {price.crop_name} - {price.market_name}")
+            print(f"   District: {price.district}, State: {price.state}")
+            print(f"   Min Price: ₹{price.min_price:.2f}/Quintal")
+            print(f"   Max Price: ₹{price.max_price:.2f}/Quintal")
+            print(f"   Modal Price: ₹{price.modal_price:.2f}/Quintal")
+            print(f"   Date: {price.price_date}")
+    else:
+        print("No price data available.")
+
+    print("\n" + "=" * 80)
+
+
+async def example_async_usage():
+    """Example of async usage."""
+    print("\n=== Example 1: Fetch all crops for Delhi (Dev Mode - Instant) ===")
+    response = await get_crop_prices(state="Delhi", use_mock_only=True)
+    print_price_response(response)
+
+    print("\n=== Example 2: Fetch specific crop for a district (Dev Mode) ===")
+    response = await get_crop_prices(
+        state="Delhi", district="North Delhi", crop_name="Wheat", use_mock_only=True
+    )
+    print_price_response(response)
+
+    print("\n=== Example 3: Fetch prices for Punjab (Dev Mode) ===")
+    response = await get_crop_prices(state="Punjab", use_mock_only=True)
+    print_price_response(response)
+
+    print("\n=== Example 4: Fetch specific date (Dev Mode) ===")
+    response = await get_crop_prices(
+        state="Delhi", price_date=date.today(), crop_name="Tomato", use_mock_only=True
+    )
+    print_price_response(response)
+
+
+def example_sync_usage():
+    """Example of synchronous usage."""
+    print("\n=== Example 5: Synchronous usage - Fetch all crops for Maharashtra (Dev Mode) ===")
+    response = get_crop_prices_sync(state="Maharashtra", use_mock_only=True)
+    print_price_response(response)
+
+    print("\n=== Example 6: Get JSON output for API response (Dev Mode) ===")
+    response = get_crop_prices_sync(state="Tamil Nadu", crop_name="Turmeric", use_mock_only=True)
+    json_output = response.model_dump_json(indent=2)
+    print("\nJSON Output:")
+    print(json_output)
+
+
+def example_json_output():
+    """Example showing clean JSON output for API integration."""
+    print("\n=== Example 7: Clean JSON output for API (Dev Mode) ===")
+    response = get_crop_prices_sync(
+        state="Delhi", district="North Delhi", crop_name="Wheat", use_mock_only=True
+    )
+
+    # Convert to dict and then to JSON for clean output
+    response_dict = response.model_dump()
+    json_output = json.dumps(response_dict, indent=2, default=str)
+
+    print(json_output)
+
+    # Example of filtering the response
+    if response.success and response.data:
+        print("\n=== Filtered: Only price ranges ===")
+        filtered_data = [
+            {
+                "crop": p.crop_name,
+                "market": p.market_name,
+                "min_price": p.min_price,
+                "max_price": p.max_price,
+                "modal_price": p.modal_price,
+            }
+            for p in response.data
+        ]
+        print(json.dumps(filtered_data, indent=2))
+
+
+if __name__ == "__main__":
+    print("Crop Price Fetcher - Example Usage")
+    print("=" * 80)
+
+    # Run async examples
+    asyncio.run(example_async_usage())
+
+    # Run sync examples
+    example_sync_usage()
+
+    # Show JSON output
+    example_json_output()
+
+    print("\n" + "=" * 80)
+    print("Examples completed!")
+
+
+
+================================================
+FILE: exceptions.py
+================================================
+"""Custom exception classes for crop price fetching operations."""
+
+
+class CropPriceError(Exception):
+    """Base exception for all crop price related errors."""
+
+    pass
+
+
+class DataSourceError(CropPriceError):
+    """Raised when there's an error accessing the data source."""
+
+    def __init__(self, message: str, source: str = "unknown"):
+        """Initialize DataSourceError.
+
+        Args:
+            message: Error message
+            source: Name of the data source that failed
+        """
+        self.source = source
+        super().__init__(f"[{source}] {message}")
+
+
+class NetworkError(CropPriceError):
+    """Raised when there's a network-related error."""
+
+    def __init__(self, message: str, status_code: int | None = None):
+        """Initialize NetworkError.
+
+        Args:
+            message: Error message
+            status_code: HTTP status code if applicable
+        """
+        self.status_code = status_code
+        super().__init__(message)
+
+
+class DataNotFoundError(CropPriceError):
+    """Raised when no data is found for the given parameters."""
+
+    def __init__(self, message: str, state: str | None = None, district: str | None = None):
+        """Initialize DataNotFoundError.
+
+        Args:
+            message: Error message
+            state: State for which data was requested
+            district: District for which data was requested
+        """
+        self.state = state
+        self.district = district
+        super().__init__(message)
+
+
+class DataValidationError(CropPriceError):
+    """Raised when fetched data fails validation."""
+
+    pass
+
+
+
+================================================
+FILE: fastapi_integration_example.py
+================================================
+"""FastAPI integration example for the crop price module.
+
+This file demonstrates how to integrate the crop price fetcher
+into a FastAPI backend application.
+"""
+
+from datetime import date
+from typing import Optional
+
+from fastapi import FastAPI, HTTPException, Query, status
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from crop_price_fetcher import get_crop_prices
+from exceptions import CropPriceError, DataNotFoundError, NetworkError
+from models import PriceResponse
+
+# Initialize FastAPI app
+app = FastAPI(
+    title="Krishi Shayak - Crop Prices API",
+    description="API for fetching live mandi crop prices",
+    version="1.0.0",
+)
+
+# Configure CORS (adjust for production)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # In production, specify allowed origins
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/", tags=["Health"])
+async def root():
+    """Root endpoint for health check."""
+    return {"message": "Krishi Shayak Crop Prices API", "status": "healthy"}
+
+
+@app.get(
+    "/api/v1/crop-prices",
+    response_model=PriceResponse,
+    status_code=status.HTTP_200_OK,
+    tags=["Crop Prices"],
+    summary="Fetch live crop prices",
+    description="Fetch live or near-real-time mandi crop prices filtered by state, district, and crop name.",
+)
+async def fetch_crop_prices(
+    state: str = Query(..., description="State name (e.g., 'Delhi', 'Punjab')", min_length=1),
+    district: Optional[str] = Query(
+        None, description="District name for filtering (optional)"
+    ),
+    crop_name: Optional[str] = Query(
+        None, description="Crop name for filtering (e.g., 'Wheat', 'Rice') (optional)"
+    ),
+    price_date: Optional[date] = Query(
+        None, description="Date for price data in YYYY-MM-DD format (defaults to today)"
+    ),
+    data_source: Optional[str] = Query(
+        "agmarknet",
+        description="Data source: 'agmarknet' or 'enam' (default: 'agmarknet')",
+    ),
+    use_mock_fallback: bool = Query(
+        True,
+        description="Use mock data if real sources fail (useful for development)",
+    ),
+    use_mock_only: Optional[bool] = Query(
+        None,
+        description="Skip real sources and use mock data directly (for development). Set CROP_PRICE_DEV_MODE=1 env var for default.",
+    ),
+):
+    """Fetch live crop prices from mandi sources.
+
+    Returns price data including:
+    - Crop name
+    - Minimum, maximum, and modal prices (per quintal)
+    - Market (mandi) name
+    - District and state
+    - Date of price update
+
+    Example:
+        GET /api/v1/crop-prices?state=Delhi&district=North%20Delhi&crop_name=Wheat
+    """
+    try:
+        response = await get_crop_prices(
+            state=state,
+            district=district,
+            crop_name=crop_name,
+            price_date=price_date,
+            data_source=data_source,
+            use_mock_fallback=use_mock_fallback,
+            use_mock_only=use_mock_only,
+        )
+
+        # If no data found, return 404
+        if not response.success or response.count == 0:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=response.message or "No price data found for the given parameters",
+            )
+
+        return response
+
+    except DataNotFoundError as e:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(e),
+        ) from e
+    except NetworkError as e:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"Network error: {str(e)}",
+        ) from e
+    except CropPriceError as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error fetching prices: {str(e)}",
+        ) from e
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Unexpected error: {str(e)}",
+        ) from e
+
+
+@app.get(
+    "/api/v1/crop-prices/states",
+    tags=["Crop Prices"],
+    summary="List available states",
+    description="Get a list of states for which price data is available.",
+)
+async def list_states():
+    """List available states (example implementation)."""
+    # In production, this could query your database or data source
+    states = [
+        "Delhi",
+        "Punjab",
+        "Maharashtra",
+        "Tamil Nadu",
+        "Karnataka",
+        "Gujarat",
+        "Rajasthan",
+        "Uttar Pradesh",
+        "Haryana",
+        "West Bengal",
+    ]
+    return {"states": states, "count": len(states)}
+
+
+@app.get(
+    "/api/v1/crop-prices/crops",
+    tags=["Crop Prices"],
+    summary="List available crops",
+    description="Get a list of crops for which price data is available.",
+)
+async def list_crops(state: Optional[str] = Query(None, description="Filter by state")):
+    """List available crops (example implementation)."""
+    # In production, this could query your database or data source
+    crops = [
+        "Wheat",
+        "Rice",
+        "Tomato",
+        "Potato",
+        "Onion",
+        "Cotton",
+        "Sugarcane",
+        "Turmeric",
+        "Maize",
+        "Soybean",
+    ]
+    return {"crops": crops, "count": len(crops), "state": state}
+
+
+# Error handler for validation errors
+@app.exception_handler(ValueError)
+async def value_error_handler(request, exc):
+    """Handle ValueError exceptions."""
+    return JSONResponse(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        content={"detail": str(exc)},
+    )
+
+
+# Run with: uvicorn fastapi_integration_example:app --reload
+# Or: python -m uvicorn fastapi_integration_example:app --reload
+
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run(app, host="0.0.0.0", port=8000)
+
+
+
+================================================
+FILE: mock_data_provider.py
+================================================
+"""Mock data provider for testing and demonstration purposes.
+
+This module provides sample crop price data that can be used for development
+and testing when real data sources are unavailable or rate-limited.
+"""
+
+from datetime import date, timedelta
+from typing import List, Optional
+
+from models import CropPrice
+
+
+def get_mock_prices(
+    state: str,
+    district: Optional[str] = None,
+    crop_name: Optional[str] = None,
+    price_date: Optional[date] = None,
+) -> List[CropPrice]:
+    """Generate mock crop price data for testing.
+
+    This function returns realistic sample data that matches the structure
+    of real mandi price data. Use this for development and testing.
+
+    Args:
+        state: State name
+        district: Optional district name
+        crop_name: Optional crop name filter
+        price_date: Optional date (defaults to today)
+
+    Returns:
+        List of CropPrice objects with mock data
+    """
+    if price_date is None:
+        price_date = date.today()
+
+    # Sample crop data with realistic Indian mandi prices (per quintal)
+    all_crops = [
+        {
+            "crop_name": "Wheat",
+            "min_price": 2100.0,
+            "max_price": 2300.0,
+            "modal_price": 2200.0,
+            "market_name": "Azadpur Mandi",
+            "district": "North Delhi",
+            "state": "Delhi",
+        },
+        {
+            "crop_name": "Rice",
+            "min_price": 1800.0,
+            "max_price": 2000.0,
+            "modal_price": 1900.0,
+            "market_name": "Azadpur Mandi",
+            "district": "North Delhi",
+            "state": "Delhi",
+        },
+        {
+            "crop_name": "Tomato",
+            "min_price": 1200.0,
+            "max_price": 1500.0,
+            "modal_price": 1350.0,
+            "market_name": "Azadpur Mandi",
+            "district": "North Delhi",
+            "state": "Delhi",
+        },
+        {
+            "crop_name": "Potato",
+            "min_price": 800.0,
+            "max_price": 1000.0,
+            "modal_price": 900.0,
+            "market_name": "Azadpur Mandi",
+            "district": "North Delhi",
+            "state": "Delhi",
+        },
+        {
+            "crop_name": "Onion",
+            "min_price": 1500.0,
+            "max_price": 1800.0,
+            "modal_price": 1650.0,
+            "market_name": "Azadpur Mandi",
+            "district": "North Delhi",
+            "state": "Delhi",
+        },
+        {
+            "crop_name": "Wheat",
+            "min_price": 2050.0,
+            "max_price": 2250.0,
+            "modal_price": 2150.0,
+            "market_name": "Khanna Mandi",
+            "district": "Ludhiana",
+            "state": "Punjab",
+        },
+        {
+            "crop_name": "Rice",
+            "min_price": 1750.0,
+            "max_price": 1950.0,
+            "modal_price": 1850.0,
+            "market_name": "Khanna Mandi",
+            "district": "Ludhiana",
+            "state": "Punjab",
+        },
+        {
+            "crop_name": "Cotton",
+            "min_price": 5500.0,
+            "max_price": 6000.0,
+            "modal_price": 5750.0,
+            "market_name": "Yavatmal Mandi",
+            "district": "Yavatmal",
+            "state": "Maharashtra",
+        },
+        {
+            "crop_name": "Sugarcane",
+            "min_price": 280.0,
+            "max_price": 320.0,
+            "modal_price": 300.0,
+            "market_name": "Kolhapur Mandi",
+            "district": "Kolhapur",
+            "state": "Maharashtra",
+        },
+        {
+            "crop_name": "Turmeric",
+            "min_price": 12000.0,
+            "max_price": 14000.0,
+            "modal_price": 13000.0,
+            "market_name": "Erode Mandi",
+            "district": "Erode",
+            "state": "Tamil Nadu",
+        },
+    ]
+
+    # Filter by state
+    filtered = [crop for crop in all_crops if crop["state"].lower() == state.lower()]
+
+    # Filter by district if specified
+    if district:
+        filtered = [crop for crop in filtered if crop["district"].lower() == district.lower()]
+
+    # Filter by crop if specified
+    if crop_name:
+        filtered = [crop for crop in filtered if crop["crop_name"].lower() == crop_name.lower()]
+
+    # Convert to CropPrice objects
+    prices = []
+    for crop_data in filtered:
+        prices.append(
+            CropPrice(
+                crop_name=crop_data["crop_name"],
+                min_price=crop_data["min_price"],
+                max_price=crop_data["max_price"],
+                modal_price=crop_data["modal_price"],
+                market_name=crop_data["market_name"],
+                district=crop_data["district"],
+                state=crop_data["state"],
+                price_date=price_date,
+            )
+        )
+
+    return prices
+
+
+
+================================================
+FILE: models.py
+================================================
+"""Pydantic models for crop price data validation and serialization."""
+
+from datetime import date, datetime
+from typing import List, Optional
+
+from pydantic import BaseModel, Field, field_validator
+
+
+class CropPrice(BaseModel):
+    """Model representing a single crop price entry from a mandi."""
+
+    crop_name: str = Field(..., description="Name of the crop/commodity")
+    min_price: float = Field(..., ge=0, description="Minimum price per quintal (Rs.)")
+    max_price: float = Field(..., ge=0, description="Maximum price per quintal (Rs.)")
+    modal_price: float = Field(..., ge=0, description="Modal (most common) price per quintal (Rs.)")
+    market_name: str = Field(..., description="Name of the mandi/market")
+    district: str = Field(..., description="District name")
+    state: str = Field(..., description="State name")
+    price_date: date = Field(..., description="Date when the price was recorded")
+    unit: str = Field(default="Quintal", description="Unit of measurement")
+
+    @field_validator("max_price")
+    @classmethod
+    def validate_max_price(cls, v: float, info) -> float:
+        """Ensure max_price is greater than or equal to min_price."""
+        if "min_price" in info.data and v < info.data["min_price"]:
+            raise ValueError("max_price must be greater than or equal to min_price")
+        return v
+
+    @field_validator("modal_price")
+    @classmethod
+    def validate_modal_price(cls, v: float, info) -> float:
+        """Ensure modal_price is between min_price and max_price."""
+        if "min_price" in info.data and "max_price" in info.data:
+            min_p = info.data["min_price"]
+            max_p = info.data["max_price"]
+            if not (min_p <= v <= max_p):
+                raise ValueError("modal_price must be between min_price and max_price")
+        return v
+
+    class Config:
+        """Pydantic configuration."""
+
+        json_schema_extra = {
+            "example": {
+                "crop_name": "Wheat",
+                "min_price": 2100.0,
+                "max_price": 2300.0,
+                "modal_price": 2200.0,
+                "market_name": "Azadpur Mandi",
+                "district": "North Delhi",
+                "state": "Delhi",
+                "price_date": "2024-01-15",
+                "unit": "Quintal",
+            }
+        }
+
+
+class PriceResponse(BaseModel):
+    """Model representing the response containing multiple crop prices."""
+
+    success: bool = Field(..., description="Whether the request was successful")
+    data: List[CropPrice] = Field(default_factory=list, description="List of crop price entries")
+    count: int = Field(..., description="Number of price entries returned")
+    state: str = Field(..., description="State for which prices were fetched")
+    district: Optional[str] = Field(None, description="District filter applied (if any)")
+    crop_name: Optional[str] = Field(None, description="Crop filter applied (if any)")
+    fetched_at: datetime = Field(
+        default_factory=datetime.now, description="Timestamp when data was fetched"
+    )
+    message: Optional[str] = Field(None, description="Additional message or error description")
+
+    @field_validator("count", mode="before")
+    @classmethod
+    def set_count(cls, v: int, info) -> int:
+        """Automatically set count based on data length."""
+        if "data" in info.data:
+            return len(info.data["data"])
+        return v
+
+    class Config:
+        """Pydantic configuration."""
+
+        json_schema_extra = {
+            "example": {
+                "success": True,
+                "data": [
+                    {
+                        "crop_name": "Wheat",
+                        "min_price": 2100.0,
+                        "max_price": 2300.0,
+                        "modal_price": 2200.0,
+                        "market_name": "Azadpur Mandi",
+                        "district": "North Delhi",
+                        "state": "Delhi",
+                        "price_date": "2024-01-15",
+                        "unit": "Quintal",
+                    }
+                ],
+                "count": 1,
+                "state": "Delhi",
+                "district": "North Delhi",
+                "crop_name": "Wheat",
+                "fetched_at": "2024-01-15T10:30:00",
+                "message": "Data fetched successfully",
+            }
+        }
+
+
+
+================================================
+FILE: requirements.txt
+================================================
+# Core dependencies for crop price fetcher module
+aiohttp>=3.9.0  # Async HTTP client for fetching data
+beautifulsoup4>=4.12.0  # HTML parsing for web scraping
+pydantic>=2.5.0  # Data validation and serialization
+lxml>=4.9.0  # XML/HTML parser for BeautifulSoup
+
+# Optional dependencies for production use
+# httpx>=0.25.0  # Alternative async HTTP client
+# requests>=2.31.0  # Synchronous HTTP client (if needed)
+# python-dotenv>=1.0.0  # Environment variable management
+
+
+
+================================================
+FILE: test_dev_mode.py
+================================================
+"""Quick test to demonstrate dev mode vs normal mode."""
+
+import time
+from crop_price_fetcher import get_crop_prices_sync
+
+print("=" * 80)
+print("Testing Dev Mode vs Normal Mode")
+print("=" * 80)
+
+# Test 1: Dev Mode (should be instant)
+print("\n1. Testing DEV MODE (use_mock_only=True) - Should be INSTANT:")
+start = time.time()
+response = get_crop_prices_sync(state="Delhi", use_mock_only=True)
+elapsed = time.time() - start
+print(f"   Completed in {elapsed:.2f} seconds")
+print(f"   Found {response.count} price entries")
+print(f"   Success: {response.success}")
+
+# Test 2: Normal Mode (will try real sources first, then fallback)
+print("\n2. Testing NORMAL MODE (will try real sources first):")
+print("   Note: This will take ~90 seconds if real sources are unavailable...")
+print("   (Skipping this test to save time. Uncomment to test.)")
+# start = time.time()
+# response = get_crop_prices_sync(state="Delhi", use_mock_only=False)
+# elapsed = time.time() - start
+# print(f"   Completed in {elapsed:.2f} seconds")
+
+print("\n" + "=" * 80)
+print("Recommendation: Use use_mock_only=True for development/testing")
+print("Set CROP_PRICE_DEV_MODE=1 environment variable for default behavior")
+print("=" * 80)
+
+
+
+================================================
+FILE: test_module.py
+================================================
+"""Simple test script to verify the crop price module works correctly."""
+
+import asyncio
+from datetime import date
+
+from crop_price_fetcher import get_crop_prices, get_crop_prices_sync
+from models import PriceResponse
+
+
+def test_sync_function():
+    """Test the synchronous function."""
+    print("Testing synchronous function...")
+    try:
+        response = get_crop_prices_sync(state="Delhi")
+        assert isinstance(response, PriceResponse), "Response should be PriceResponse"
+        assert response.state == "Delhi", "State should match"
+        print("PASSED: Synchronous function test")
+        return True
+    except Exception as e:
+        print(f"FAILED: Synchronous function test - {e}")
+        return False
+
+
+async def test_async_function():
+    """Test the async function."""
+    print("Testing async function...")
+    try:
+        response = await get_crop_prices(state="Punjab")
+        assert isinstance(response, PriceResponse), "Response should be PriceResponse"
+        assert response.state == "Punjab", "State should match"
+        print("PASSED: Async function test")
+        return True
+    except Exception as e:
+        print(f"FAILED: Async function test - {e}")
+        return False
+
+
+def test_filtering():
+    """Test filtering by district and crop."""
+    print("Testing filtering...")
+    try:
+        response = get_crop_prices_sync(
+            state="Delhi", district="North Delhi", crop_name="Wheat"
+        )
+        assert isinstance(response, PriceResponse), "Response should be PriceResponse"
+        print("PASSED: Filtering test")
+        return True
+    except Exception as e:
+        print(f"FAILED: Filtering test - {e}")
+        return False
+
+
+def test_json_output():
+    """Test JSON serialization."""
+    print("Testing JSON output...")
+    try:
+        response = get_crop_prices_sync(state="Maharashtra")
+        json_str = response.model_dump_json()
+        assert isinstance(json_str, str), "Should return JSON string"
+        assert "success" in json_str, "JSON should contain 'success' field"
+        print("PASSED: JSON output test")
+        return True
+    except Exception as e:
+        print(f"FAILED: JSON output test - {e}")
+        return False
+
+
+async def run_all_tests():
+    """Run all tests."""
+    print("=" * 60)
+    print("Running Crop Price Module Tests")
+    print("=" * 60)
+
+    results = []
+
+    # Run tests
+    results.append(("Sync Function", test_sync_function()))
+    results.append(("Async Function", await test_async_function()))
+    results.append(("Filtering", test_filtering()))
+    results.append(("JSON Output", test_json_output()))
+
+    # Print summary
+    print("\n" + "=" * 60)
+    print("Test Summary")
+    print("=" * 60)
+    passed = sum(1 for _, result in results if result)
+    total = len(results)
+
+    for test_name, result in results:
+        status = "PASSED" if result else "FAILED"
+        print(f"{test_name}: {status}")
+
+    print(f"\nTotal: {passed}/{total} tests passed")
+    print("=" * 60)
+
+    return passed == total
+
+
+if __name__ == "__main__":
+    success = asyncio.run(run_all_tests())
+    exit(0 if success else 1)
+
+
